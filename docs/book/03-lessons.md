@@ -154,3 +154,7 @@ The first version of trips found its change-log row by “the row this write sta
 ## 33. A new cloud container may have no packages installed
 
 On 23 Nov the session's container was new and `node_modules` was missing, so `drizzle-kit` said “Please install latest version of drizzle-orm”, which sounds like a version problem but wasn't. Run `npm ci` first in a fresh container.
+
+## 34. An error only the server log sees is an error nobody sees
+
+The owner can't open the hosting logs, so “Sorry, I couldn't answer that” for weeks told nobody anything. When the person using the app can't reach the logs, the message they see has to name the cause they can fix (a key, credit, a busy service), without internal details.
