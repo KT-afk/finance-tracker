@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { describeAgentError } from "@/lib/agent/agent-error"
 import { runFinanceAgent } from "@/lib/agent/run-finance-agent"
 import { loadHistory, saveExchange } from "@/lib/agent/conversation"
 
@@ -23,9 +24,11 @@ export async function POST(req: NextRequest) {
       answer_data: null,
       proposals: answer.proposals,
     })
-  } catch {
+  } catch (error) {
+    console.error("Ask question failed", error)
+    // Says why (key, credit, busy service) without passing on details
     return NextResponse.json(
-      { error: "Unable to complete your question. Please try again." },
+      { error: describeAgentError(error) },
       { status: 500 }
     )
   }

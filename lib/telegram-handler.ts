@@ -3,6 +3,7 @@ import { telegramUpdates } from "./schema"
 import { loadHistory, saveExchange, type Exchange } from "./agent/conversation"
 import type { Decision, DecisionOutcome, Proposal } from "./agent/proposals"
 import type { TelegramButton, TelegramTarget } from "./telegram"
+import { describeAgentError } from "./agent/agent-error"
 
 export type { TelegramButton, TelegramTarget }
 
@@ -203,10 +204,7 @@ export async function handleTelegramUpdate(
     proposals = reply.proposals ?? []
   } catch (error) {
     console.error("Telegram question failed", error)
-    await deps.send(
-      "Sorry, I couldn’t answer that just now. Please try again.",
-      target
-    )
+    await deps.send(describeAgentError(error), target)
     return
   }
   await deps.send(answer, target)

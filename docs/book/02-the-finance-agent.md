@@ -360,3 +360,9 @@ Each balance shows the date it was true for, and accounts with no balance yet ar
 **How we checked.** A database test for the grouping, the latest balance winning, IBKR debits counted but Chocolate top-ups not, told balances, IBKR updates, undo and refusals. Agent tests for the three tools. The page at phone width.
 
 **Needs** migration 0014 on the live database before it's merged.
+
+## Ticket 44: Saying why it failed (2026-12-25)
+
+**What happened.** In December, every question got “Sorry, I couldn't answer that just now.” The bot's own lookups all worked on your data, the model it uses is still current, and nothing had changed in the app since it last worked. So the AI service was most likely turning the requests down, probably because of the API key or the account's credit. But the reason only went to the server log, which you can't open.
+
+**What we changed.** When a question fails, the reply now says why, in words you can act on: the API key was rejected, the account is out of credit (with where to top up), the service is busy, and so on. Nothing internal is passed on.
