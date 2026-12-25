@@ -81,7 +81,6 @@ export async function querySpending(
 
 export const querySpendingTool = {
   name: "query_spending",
-  strict: true,
   description:
     "Total spending with optional filters. By default amounts are the owner's spending: each payment minus the shares other people should cover (forgiven shares count again). Set measure to gross only when the owner asks for gross spending or what left their accounts.",
   input_schema: {
