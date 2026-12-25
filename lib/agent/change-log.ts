@@ -810,7 +810,6 @@ export async function undoChange(
 
 export const listChangesTool = {
   name: "list_changes",
-  strict: true,
   description:
     "Read the change log: every change the owner confirmed (categories, notes, memories, rules, shares, budgets, trips) and every undo, newest first, with before and after. Use it for questions like “what did you change this week?”. since is an ISO date YYYY-MM-DD.",
   input_schema: {

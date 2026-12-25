@@ -158,3 +158,7 @@ On 23 Nov the session's container was new and `node_modules` was missing, so `dr
 ## 34. An error only the server log sees is an error nobody sees
 
 The owner can't open the hosting logs, so “Sorry, I couldn't answer that” for weeks told nobody anything. When the person using the app can't reach the logs, the message they see has to name the cause they can fix (a key, credit, a busy service), without internal details.
+
+## 35. A stand-in for the AI can't tell you the real one will refuse
+
+Adding three tools passed 39 tests and broke every question, because the tests use a fake AI and only the real service counts strict tools (at most 20). When a change alters what we send to the AI (tools, model, settings), ask the live bot one question after the deploy. Turn any limit we learn about into a test. And when something stops working, look first at what was deployed around then: we said nothing had changed, and it had.

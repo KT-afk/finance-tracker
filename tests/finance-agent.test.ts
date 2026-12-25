@@ -1146,6 +1146,28 @@ async function main() {
   assert.match(savingsInstructions, /savings_review/)
   assert.match(savingsInstructions, /the choice is theirs/)
 
+  // The API's limits on strict tools: over any of them it refuses every
+  // request (seen live in Dec 2026, when a 21st strict tool was added)
+  const strictTools = (savingsReqs[0].tools as Anthropic.Tool[]).filter(
+    (t) => t.strict
+  )
+  assert.ok(strictTools.length <= 20, `${strictTools.length} strict tools`)
+  const strictParams = strictTools.flatMap((t) =>
+    Object.entries(t.input_schema.properties ?? {}).map(([name, schema]) => ({
+      optional: !(t.input_schema.required ?? []).includes(name),
+      union: Array.isArray((schema as { type?: unknown }).type),
+    }))
+  )
+  assert.ok(strictParams.filter((p) => p.optional).length <= 24)
+  assert.ok(strictParams.filter((p) => p.union).length <= 16)
+  assert.deepEqual(
+    (savingsReqs[0].tools as Anthropic.Tool[])
+      .filter((t) => /^(propose_|undo_)/.test(t.name) && !t.strict)
+      .map((t) => t.name),
+    [],
+    "tools that change something stay strict"
+  )
+
   // Budgets: a proposal on a strict input, and the month's status
   const budgetReqs: Anthropic.MessageCreateParamsNonStreaming[] = []
   const budgetCalls: unknown[] = []

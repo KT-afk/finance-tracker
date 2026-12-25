@@ -75,7 +75,6 @@ export async function getBalances(): Promise<GetBalancesResult> {
 
 export const queryCashFlowTool = {
   name: "query_cash_flow",
-  strict: true,
   description:
     "Income, spending and savings for a period. Income is earned money only: transfers between the owner's own accounts and repayments of shares are left out. Spending is the owner's spending, the same as query_spending. Savings is income minus spending.",
   input_schema: {
@@ -97,7 +96,6 @@ export const queryCashFlowTool = {
 
 export const getBalancesTool = {
   name: "get_balances",
-  strict: true,
   description:
     "The latest balance of each of the owner's accounts. as_of is the date the balance was true for. When exact is false, as_of is only the day it was saved and the balance may be older. Credit card balances are owed amounts. There is no live balance.",
   input_schema: {

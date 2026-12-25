@@ -214,7 +214,6 @@ export async function searchTransactions(
 
 export const searchTransactionsTool = {
   name: "search_transactions",
-  strict: true,
   description:
     "Find the payments behind a number, or with money_in true, money that came in (refunds, interest, transfers in). Matches text in the merchant, description, memo or the owner's note, plus optional category, full-payment amount range and dates. Returns at most 20 payments, newest first, each with a display line to show the owner, the account it was paid from (bank), the bank's own text (bank_text), and same_day_in when the same amount came into another of the owner's accounts that day; total is the owner's spending (with money_in, the money in) and gross_total the full payments, both across every match, and more is how many matches were not listed.",
   input_schema: {

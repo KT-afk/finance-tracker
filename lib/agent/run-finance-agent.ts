@@ -168,7 +168,6 @@ const PROPOSAL_CLAIM =
 
 const balanceGroupsTool = {
   name: "balance_groups",
-  strict: true,
   description:
     "The owner's money in three groups: spending money (Trust, Wise, Chocolate, minus what is owed on cards), savings (OCBC, DBS, UOB) and investments (IBKR: money put in, and the latest value if the owner gave one). Each account has its balance and the date it was true for; missing lists accounts with no balance yet.",
   input_schema: {
@@ -230,7 +229,6 @@ type Dependencies = {
 
 const budgetStatusTool = {
   name: "budget_status",
-  strict: true,
   description:
     "Every monthly budget for the current calendar month in Singapore: category, limit, spent (the owner's spending so far), left (negative when over), usedPct, monthPct (share of the month gone) and pace (on track, ahead of pace or over budget).",
   input_schema: {
@@ -395,6 +393,9 @@ export async function runFinanceAgent(
             savedTrips,
         },
       ],
+      // The API takes at most 20 strict tools and refuses the whole request
+      // beyond that, so only tools that propose or undo a change are strict.
+      // Lookups are checked by their own parse functions, as all inputs are
       tools: [
         querySpendingTool,
         searchTransactionsTool,

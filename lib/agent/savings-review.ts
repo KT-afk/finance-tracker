@@ -203,7 +203,6 @@ export async function savingsReview(
 
 export const savingsReviewTool = {
   name: "savings_review",
-  strict: true,
   description:
     "Averages over the last 3 or 6 full calendar months (not this month; months_counted says how many had data): monthly income, spending, savings and savings rate (percent of income kept, negative when spending is more than income), each month's figures, and each spending category's monthly average with this month so far, what this month is on pace for, whether it is clearly above average, whether it is a fixed cost (housing, bills) or flexible, and its top merchants. Use it for average spending or savings, how much the owner could save, and what they could cut.",
   input_schema: {

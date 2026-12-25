@@ -275,7 +275,6 @@ export async function tripSpending(
 
 export const tripSpendingTool = {
   name: "trip_spending",
-  strict: true,
   description:
     "Spending on a trip. Give trip (a saved trip's name), or date_from and date_to for spending abroad between two dates: payments in a foreign currency or whose bank text ends in a country code other than SG (e.g. SEOUL KR); optional country is a two-letter code (KR, JP, MY…). A saved trip also counts the payments the owner added to it (added: flights, hotels, cash) and leaves out the ones they removed. Returns the owner's spending total (= total_abroad + total_added) and gross_total, per_day and per_day_abroad, by_category, by_country, the first and last payment dates abroad, and the 5 biggest payments. Without a saved trip, flights and hotels paid from Singapore, and cash, are never included.",
   input_schema: {
