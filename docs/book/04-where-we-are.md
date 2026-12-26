@@ -28,7 +28,8 @@ Last updated: 2026-10-27, in a cloud session on branch `ccr-f84f8aa4-x0x6n3` (af
 - Review fixes for those (PR #38, merged). Remaining smells are in ticket 31.
 - Ticket 13 (PR #39, merged): weekly review on Sundays, monthly review on the 1st, each instead of the daily message. No migration.
 - Ticket 41 (PR #50): promotions no longer count as unread bank emails; overseas card payments get their own 10pm line.
-- Ticket 45 (PR #55): long numbers hidden from the AI, file names out of the log, mailbox sign-in encrypted. **To do:** set `TOKEN_ENCRYPTION_KEY` in Vercel, then sign in to Outlook again.
+- Ticket 46 (PR #56): the nightly job opens only bank emails it hasn't read. **Check** the next 10pm message has no email warning.
+- Ticket 45 (PR #55, merged): long numbers hidden from the AI, file names out of the log, mailbox sign-in encrypted. The owner has set `TOKEN_ENCRYPTION_KEY`. **To do:** after a 10pm run, check the stored value starts with `enc:`, then sign in to Outlook again.
 - Ticket 44 (PRs #53 and #54): failed questions say why. The December failures were 21 strict tools, over the API's limit of 20 (added by ticket 43); now 12, with a test.
 - Ticket 43 (PR #52, merged): money in three groups. Migration 0014 is applied to the live database (15 migrations recorded).
 - Ticket 40 (PR #49, merged): cash payments from chat (propose_cash_payment). No migration.

@@ -380,3 +380,11 @@ Each balance shows the date it was true for, and accounts with no balance yet ar
 - **The mailbox sign-in is encrypted** in the database, once a secret key (`TOKEN_ENCRYPTION_KEY`) is set where the app is hosted. Then the database alone isn't enough to read your email. If the key is lost, sign in again with `npm run outlook:login`, which now saves the sign-in itself instead of printing it.
 
 **How we checked.** A test for what is hidden and what stays, and for the token: untouched without a key, encrypted by itself with one, and never lost with a wrong key. On your real data (read-only), 353 of 2,031 payments had long numbers; none are left, and every name is still readable.
+
+## Ticket 46: Opening only bank emails (2026-12-26)
+
+**What we found.** We had said the app only fetches your banks' emails. It didn't: each night it downloaded every email since the start of the month, kept the bank ones and threw the rest away.
+
+**What we changed.** Now it first asks Outlook only who sent each email and when. It then opens just the ones from OCBC, UOB and Trust that it hasn't read before. The subject and text of everyone else's emails are never fetched.
+
+**How we checked.** A test with a made-up mailbox: a friend's email and a lookalike bank address are never opened, and neither is a bank email read on an earlier night. The real mailbox is checked by the next 10pm message.
