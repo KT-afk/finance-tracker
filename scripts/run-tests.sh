@@ -63,6 +63,7 @@ run_test "cash-payment"            "$ROOT/tests/cash-payment.test.ts"
 run_test "balance-groups"          "$ROOT/tests/balance-groups.test.ts"
 run_test "agent-error"             "$ROOT/tests/agent-error.test.ts"
 run_test "statement-privacy"       "$ROOT/tests/statement-privacy.test.ts"
+run_test "outlook-fetch"           "$ROOT/tests/outlook-fetch.test.ts"
 run_test "uob-upload-confirm-flow" "$ROOT/tests/uob-upload-confirm-flow.test.ts" \
   "UOB_MAY_PDF=${UOB_MAY_PDF:-}" \
   "OCBC_MAY_PDF=${OCBC_MAY_PDF:-}"

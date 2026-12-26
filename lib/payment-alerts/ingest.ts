@@ -137,6 +137,16 @@ async function findReversedCharge(
     : null
 }
 
+/** Which of these emails an earlier run already handled. */
+async function processedIds(ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set()
+  const rows = await db
+    .select({ id: alertEmails.message_id })
+    .from(alertEmails)
+    .where(inArray(alertEmails.message_id, ids))
+  return new Set(rows.map((row) => row.id))
+}
+
 /**
  * Reads bank emails since `since`, turns each new one into a Transaction,
  * and records every email it looked at so it is processed once. With
@@ -152,18 +162,8 @@ export async function ingestPaymentAlerts({
   // For tests: skip Outlook and use these
   emails?: InboxEmail[]
 }): Promise<IngestResult> {
-  const inbox = emails ?? (await fetchAlertEmails(since))
-  const ids = inbox.map((email) => email.id)
-  const seen = new Set(
-    ids.length
-      ? (
-          await db
-            .select({ id: alertEmails.message_id })
-            .from(alertEmails)
-            .where(inArray(alertEmails.message_id, ids))
-        ).map((row) => row.id)
-      : []
-  )
+  const inbox = emails ?? (await fetchAlertEmails(since, processedIds))
+  const seen = await processedIds(inbox.map((email) => email.id))
   const self = selfAccountsFromEnv()
   const result: IngestResult = {
     fetched: inbox.length,

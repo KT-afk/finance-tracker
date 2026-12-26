@@ -94,10 +94,19 @@ async function accessToken(): Promise<string> {
 
 type GraphMessage = {
   id: string
-  subject: string | null
   receivedDateTime: string
   from?: { emailAddress?: { address?: string } }
-  body?: { content?: string }
+}
+
+const MESSAGES_URL = "https://graph.microsoft.com/v1.0/me/messages"
+
+function graphGet(url: string, token: string): Promise<Response> {
+  return fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Prefer: 'outlook.body-content-type="text"',
+    },
+  })
 }
 
 function isAlertSender(address: string): boolean {
@@ -107,26 +116,28 @@ function isAlertSender(address: string): boolean {
   )
 }
 
-/** Bank emails received at or after `since`, oldest first. */
-export async function fetchAlertEmails(since: Date): Promise<InboxEmail[]> {
+/**
+ * Bank emails received at or after `since`, oldest first. Only the sender
+ * and time of each email are listed; the subject and text are fetched for
+ * bank emails alone, so nobody else's mail is ever opened. Ones that
+ * `alreadyRead` names aren't opened again: they come back empty.
+ */
+export async function fetchAlertEmails(
+  since: Date,
+  alreadyRead: (ids: string[]) => Promise<Set<string>> = async () => new Set()
+): Promise<InboxEmail[]> {
   const token = await accessToken()
   const params = new URLSearchParams({
     $filter: `receivedDateTime ge ${since.toISOString()}`,
     $orderby: "receivedDateTime asc",
-    $select: "id,subject,receivedDateTime,from,body",
-    $top: "50",
+    $select: "id,receivedDateTime,from",
+    $top: "100",
   })
-  let url: string | undefined =
-    `https://graph.microsoft.com/v1.0/me/messages?${params}`
+  let url: string | undefined = `${MESSAGES_URL}?${params}`
   const emails: InboxEmail[] = []
 
   while (url) {
-    const res = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Prefer: 'outlook.body-content-type="text"',
-      },
-    })
+    const res = await graphGet(url, token)
     if (!res.ok) throw new Error(`Outlook returned ${res.status}`)
     const page = (await res.json()) as {
       value: GraphMessage[]
@@ -139,11 +150,34 @@ export async function fetchAlertEmails(since: Date): Promise<InboxEmail[]> {
         id: message.id,
         receivedAt: message.receivedDateTime,
         from,
-        subject: message.subject ?? "",
-        body: message.body?.content ?? "",
+        subject: "",
+        body: "",
       })
     }
     url = page["@odata.nextLink"]
   }
-  return emails
+
+  const read = await alreadyRead(emails.map((email) => email.id))
+  const gone = new Set<string>()
+  // One at a time: only a few are new each night, and Outlook limits how
+  // many requests a mailbox takes at once
+  for (const email of emails) {
+    if (read.has(email.id)) continue
+    const res = await graphGet(
+      `${MESSAGES_URL}/${encodeURIComponent(email.id)}?$select=subject,body`,
+      token
+    )
+    if (res.status === 404) {
+      gone.add(email.id) // deleted or moved since it was listed
+      continue
+    }
+    if (!res.ok) throw new Error(`Outlook returned ${res.status}`)
+    const message = (await res.json()) as {
+      subject: string | null
+      body?: { content?: string }
+    }
+    email.subject = message.subject ?? ""
+    email.body = message.body?.content ?? ""
+  }
+  return emails.filter((email) => !gone.has(email.id))
 }

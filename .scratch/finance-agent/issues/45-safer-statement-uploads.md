@@ -13,4 +13,4 @@ Owner (2026-12-26): “how can we make it such that uploading the statement is s
 
 After the key is set: check the stored value starts with `enc:`, then sign in again and revoke the old sign-in, since older database backups may hold the plain token.
 
-Ideas, not done: a login code by Telegram; downloading only bank emails (`fetchAlertEmails` asks Outlook for every message since the start of the month and keeps the bank ones; nothing else is stored).
+Idea, not done: a login code by Telegram.
