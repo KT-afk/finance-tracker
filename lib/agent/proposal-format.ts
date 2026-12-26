@@ -5,6 +5,7 @@ import { OFF_BANK } from "../schema"
  * share values are stored ("person|amount").
  */
 import { describeTransaction } from "../describe-transaction"
+import { maskNumbers } from "../mask-numbers"
 
 export function money(amount: number): string {
   return new Intl.NumberFormat("en-SG", {
@@ -30,7 +31,9 @@ export function describePayment(tx: {
   amount: number
   date: string
 }): string {
-  const title = tx.payee ?? describeTransaction(tx.description).title
+  const title = maskNumbers(
+    tx.payee ?? describeTransaction(tx.description).title
+  )
   return `${title} ${money(tx.amount)} on ${day(tx.date)}`
 }
 

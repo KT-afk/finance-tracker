@@ -3,6 +3,7 @@ import { transactions, CATEGORIES } from "../schema"
 import { and, gte, lte } from "drizzle-orm"
 import { classifyCashFlow } from "../cash-flow"
 import { describeTransaction } from "../describe-transaction"
+import { maskNumbers } from "../mask-numbers"
 import { isValidIsoDate, withOwedShares } from "../owed"
 import type Anthropic from "@anthropic-ai/sdk"
 
@@ -145,7 +146,7 @@ export async function searchTransactions(
       ? {
           same_day_in: {
             bank: match.bank,
-            bank_text: match.description.slice(0, BANK_TEXT),
+            bank_text: maskNumbers(match.description).slice(0, BANK_TEXT),
           },
         }
       : {}
@@ -177,7 +178,9 @@ export async function searchTransactions(
     const share = filters.money_in
       ? amount
       : roundMoney(Math.abs(classification.effectiveAmount))
-    const title = row.payee ?? describeTransaction(row.description).title
+    const title = maskNumbers(
+      row.payee ?? describeTransaction(row.description).title
+    )
     const shared = share !== amount
     total += share
     grossTotal += amount
@@ -191,7 +194,7 @@ export async function searchTransactions(
       ...(shared ? { your_share: share } : {}),
       ...(row.note ? { note: row.note } : {}),
       bank: row.bank,
-      bank_text: row.description.slice(0, BANK_TEXT),
+      bank_text: maskNumbers(row.description).slice(0, BANK_TEXT),
       ...sameDayIn(row),
       display:
         `${title} ${formatMoney(amount)}` +

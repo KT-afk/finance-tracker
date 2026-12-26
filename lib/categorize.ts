@@ -6,6 +6,7 @@ import {
   parseStatementDescription,
 } from "./parsers/paynow"
 import { getDeterministicCategory } from "./cash-flow"
+import { maskNumbers } from "./mask-numbers"
 
 // Repayment and Paid by Others are only ever set by the owner, together with
 // who paid. Unlabelled is the absence of a decision, never a pick.
@@ -211,9 +212,9 @@ export async function categorize(
 
   try {
     const prompt = buildPrompt(
-      description,
-      memo,
-      recipient,
+      maskNumbers(description),
+      maskNumbers(memo),
+      maskNumbers(recipient),
       method,
       options.amount
     )

@@ -201,7 +201,7 @@ async function main() {
     )
     assert.equal(
       left.summary,
-      "Leave out of Korea trip: Kakao Mobility 16448830 KR $14.79 on 8 May 2026"
+      "Leave out of Korea trip: Kakao Mobility ••• KR $14.79 on 8 May 2026"
     )
 
     const trip = await tripSpending({ trip: "KOREA" })
@@ -294,7 +294,7 @@ async function main() {
         ],
         [
           "trip_payment",
-          "Korea trip: Kakao Mobility 16448830 KR $14.79 on 8 May 2026",
+          "Korea trip: Kakao Mobility ••• KR $14.79 on 8 May 2026",
           "neither",
           "left out",
         ],

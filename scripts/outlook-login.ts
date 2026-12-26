@@ -1,15 +1,19 @@
 /**
  * One-time Outlook sign-in for reading Payment Alert emails.
- * Prints a refresh token to put in Vercel as OUTLOOK_REFRESH_TOKEN.
- * Never paste the token anywhere else or commit it.
+ * Saves the refresh token, encrypted, in the app's database; it is never
+ * printed. Run it on your own computer.
  *
  * Usage:
- *   OUTLOOK_CLIENT_ID=... npm run outlook:login
+ *   TURSO_DATABASE_URL=... TURSO_AUTH_TOKEN=... TOKEN_ENCRYPTION_KEY=... \
+ *     npm run outlook:login
  *
- * Set OUTLOOK_TOKEN_FILE to write the token to that file instead of printing it.
+ * TOKEN_ENCRYPTION_KEY must be the same as the hosted app's.
  */
-
-import { writeFileSync } from "fs"
+import {
+  DEFAULT_CLIENT_ID,
+  saveRefreshToken,
+} from "../lib/payment-alerts/outlook"
+import { canSeal } from "../lib/secret-box"
 
 const AUTHORITY = "https://login.microsoftonline.com/consumers/oauth2/v2.0"
 const SCOPE = "https://graph.microsoft.com/Mail.Read offline_access"
@@ -39,8 +43,11 @@ async function post<T>(url: string, form: Record<string, string>): Promise<T> {
 }
 
 async function main() {
-  const clientId = process.env.OUTLOOK_CLIENT_ID?.trim()
-  if (!clientId) throw new Error("OUTLOOK_CLIENT_ID is required")
+  const clientId = process.env.OUTLOOK_CLIENT_ID?.trim() || DEFAULT_CLIENT_ID
+  // Checked before signing in, so a sign-in is never wasted
+  if (!process.env.TURSO_DATABASE_URL)
+    throw new Error("TURSO_DATABASE_URL is required, to save the sign-in")
+  if (!canSeal()) throw new Error("TOKEN_ENCRYPTION_KEY is required")
 
   const code = await post<DeviceCode>(`${AUTHORITY}/devicecode`, {
     client_id: clientId,
@@ -59,16 +66,8 @@ async function main() {
       device_code: code.device_code,
     })
     if (token.refresh_token) {
-      const file = process.env.OUTLOOK_TOKEN_FILE
-      if (file) {
-        writeFileSync(file, token.refresh_token, { mode: 0o600 })
-        console.log(`\nSigned in. Refresh token saved to ${file}`)
-      } else {
-        console.log(
-          "\nSigned in. Put this in Vercel as OUTLOOK_REFRESH_TOKEN:\n"
-        )
-        console.log(token.refresh_token)
-      }
+      await saveRefreshToken(token.refresh_token)
+      console.log("\nSigned in. The app will use this sign-in from now on.")
       return
     }
     if (token.error === "slow_down") interval += 5000
