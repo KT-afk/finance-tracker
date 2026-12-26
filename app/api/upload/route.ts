@@ -33,7 +33,8 @@ export async function POST(req: NextRequest) {
       parseResult = await parseFile(buffer, file.name, bank as Bank)
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Unknown parse error"
-      console.error(`[upload] Parse failed for ${bank} / ${file.name}:`, msg)
+      // Not the file name: banks put account and ID numbers in it
+      console.error(`[upload] Parse failed for ${bank}:`, msg)
       return NextResponse.json(
         { error: `Failed to parse ${file.name} for ${bank}: ${msg}` },
         { status: 422 }
@@ -52,9 +53,7 @@ export async function POST(req: NextRequest) {
     )
 
     if (raws.length === 0) {
-      console.warn(
-        `[upload] 0 transactions extracted from ${file.name} for ${bank}`
-      )
+      console.warn(`[upload] 0 transactions extracted for ${bank}`)
       return NextResponse.json(
         {
           error: `No transactions found in ${file.name}. Is this the correct bank (${bank.toUpperCase()})? The file format may not be supported.`,

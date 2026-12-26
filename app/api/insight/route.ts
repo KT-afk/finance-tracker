@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk"
 import { db } from "@/lib/db"
 import { transactions, aiMemory } from "@/lib/schema"
 import { sql, and, gte, lt } from "drizzle-orm"
+import { maskNumbers } from "@/lib/mask-numbers"
 import { loadOwedShares } from "@/lib/owed"
 import {
   getCachedInsight,
@@ -143,7 +144,9 @@ export async function POST() {
           const topMerchants = Object.entries(merchants)
             .sort(([, a], [, b]) => b - a)
             .slice(0, 3)
-            .map(([desc, amt]) => `    - ${desc}: $${amt.toFixed(2)}`)
+            .map(
+              ([desc, amt]) => `    - ${maskNumbers(desc)}: $${amt.toFixed(2)}`
+            )
             .join("\n")
           return `  ${cat}: $${total.toFixed(2)}\n${topMerchants}`
         })

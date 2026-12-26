@@ -368,3 +368,15 @@ Each balance shows the date it was true for, and accounts with no balance yet ar
 **What we changed.** When a question fails, the reply now says why, in words you can act on: the API key was rejected, the account is out of credit (with where to top up), the service is busy, and so on. Nothing internal is passed on.
 
 **The real cause.** The first failed question after that told us: “Too many strict tools (21). The maximum number of strict tools supported is 20.” Ticket 43 had added three tools, one too many, so every question failed from that deploy on. It was our change, not your key or credit. Now only the 12 tools that propose or undo a change use the AI service's strict checking; the lookups are still checked by our own code. A test fails if we ever go over the limits again.
+
+## Ticket 45: Safer statement uploads (2026-12-26)
+
+**What you asked for.** “How can we make it such that uploading the statement is safe?” The PDF was never kept, but three things could be tighter.
+
+**What we changed.**
+
+- **Numbers are hidden from the AI.** Bank text goes to the AI to be sorted and searched. Long account, card, phone and reference numbers in it now show as “•••”. Names, places and amounts stay. Your own database keeps the full text, so “find the payment with 7613349…” still works.
+- **File names stay out of the server log,** because banks put ID numbers in them.
+- **The mailbox sign-in is encrypted** in the database, once a secret key (`TOKEN_ENCRYPTION_KEY`) is set where the app is hosted. Then the database alone isn't enough to read your email. If the key is lost, sign in again with `npm run outlook:login`, which now saves the sign-in itself instead of printing it.
+
+**How we checked.** A test for what is hidden and what stays, and for the token: untouched without a key, encrypted by itself with one, and never lost with a wrong key. On your real data (read-only), 353 of 2,031 payments had long numbers; none are left, and every name is still readable.
